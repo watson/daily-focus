@@ -116,7 +116,7 @@ test('a ticket claiming work in flight with nothing linked is idle', () => {
   assert.equal(judge(ticket({ hasAnyPr: false, hasOpenPr: false })), 'idle');
 });
 
-test('a hold status answers the idle question, so it is not asked', () => {
+test('a hold status excuses a ticket in flight with nothing linked', () => {
   const blocked = ticket({ workflowStatus: 'Blocked', hasAnyPr: false, hasOpenPr: false });
   assert.equal(judge(blocked), 'idle');
   assert.equal(judge(blocked, ['Blocked']), null);
@@ -147,12 +147,12 @@ test('a hold status filed under To Do excuses an open pull request', () => {
 });
 
 test('a hold status never excuses a ticket that is not in it', () => {
-  for (const shape of [
-    { hasAnyPr: true, hasOpenPr: false },
-    { workflowStatus: 'Committed', statusCategory: 'new', hasAnyPr: true, hasOpenPr: true },
-    { hasAnyPr: false, hasOpenPr: false },
+  for (const [shape, court] of [
+    [{ hasAnyPr: true, hasOpenPr: false }, 'settled'],
+    [{ workflowStatus: 'Committed', statusCategory: 'new', hasAnyPr: true, hasOpenPr: true }, 'started'],
+    [{ hasAnyPr: false, hasOpenPr: false }, 'idle'],
   ] as const) {
-    assert.notEqual(judge(ticket(shape), ['Blocked', 'On Hold']), null, JSON.stringify(shape));
+    assert.equal(judge(ticket(shape), ['Blocked', 'On Hold']), court, court);
   }
 });
 

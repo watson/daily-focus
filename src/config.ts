@@ -132,13 +132,15 @@ export interface JiraConfig {
    */
   projects: readonly string[];
   /**
-   * Statuses in which standing still is deliberate rather than an oversight,
-   * exactly as this Jira spells them: Blocked, On Hold, Waiting for customer.
+   * Statuses in which standing still is deliberate rather than an oversight, as
+   * this Jira names them, matched ignoring case: Blocked, On Hold, Waiting for
+   * customer.
    *
-   * A ticket in one of these is already answering "why isn't this moving", so it
-   * is not also asked. Which statuses those are is a property of the user's
-   * workflow and never of this project, so nothing is recognised unless it is
-   * configured here, and an empty list simply leaves every row in place.
+   * A ticket in one of these says its status doesn't follow the code on purpose,
+   * so none of the Out of sync checks is asked of it (`judge` in `tickets.ts`).
+   * Which statuses those are is a property of the user's workflow and never of
+   * this project, so nothing is recognised unless it is configured here, and an
+   * empty list simply leaves every row in place.
    */
   holdStatuses: readonly string[];
   /**
