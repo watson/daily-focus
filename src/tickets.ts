@@ -63,17 +63,30 @@ function inStatus(ticket: Ticket, statuses: readonly string[]): boolean {
  * closed" from "the panel could not be read", and this court is the one that
  * tells the user to go and finish something.
  *
- * `holdStatuses` silences the third question only. A status the user has named as
- * a deliberate hold — Blocked, On Hold, Waiting — is an answer to "why isn't this
- * moving", so a ticket sitting in one with no code is exactly what it claims to
- * be. It is not an answer to "your pull requests all merged, so what is this
- * blocked on": that ticket stays flagged.
+ * `holdStatuses` silences all three, and is asked before any of them. Each
+ * question reads what the status ought to be off the pull requests, and a status
+ * the user has named as a deliberate hold — Blocked, On Hold, Waiting — says that
+ * this one doesn't follow the code on purpose.
+ *
+ * It used to silence only the third, on the theory that "your pull requests all
+ * merged" left a hold with nothing to be blocked on. But closed pull requests don't
+ * prove a ticket finished, which is the first question's own caveat, and the usual
+ * way to be Blocked with everything merged is a first part landed and the rest
+ * waiting on somebody else. The first court's hint asks the user to say what is
+ * still to come; the hold already says so, in Jira, where the team can see it, and
+ * a snooze was the only way to quiet the row, on a guess at when the blocker would
+ * clear. The second question is no better a signal on a hold the site files under
+ * To Do: an open pull request on a blocked ticket is usually waiting on the same
+ * blocker. What this gives up is the ticket that went back to work and was never
+ * moved out of its hold. The user picks the statuses, so how much that hides is
+ * theirs to set.
  */
 export function judge(ticket: Ticket, holdStatuses: readonly string[] = []): TicketCourt | null {
   if (ticket.statusCategory === 'done') return null;
+  if (inStatus(ticket, holdStatuses)) return null;
   if (ticket.hasAnyPr && !ticket.hasOpenPr && ticket.allPrsClosed) return 'settled';
   if (ticket.statusCategory === 'new' && ticket.hasOpenPr) return 'started';
-  if (ticket.statusCategory === 'indeterminate' && !ticket.hasAnyPr && !inStatus(ticket, holdStatuses)) return 'idle';
+  if (ticket.statusCategory === 'indeterminate' && !ticket.hasAnyPr) return 'idle';
   return null;
 }
 

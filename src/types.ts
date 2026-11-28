@@ -771,6 +771,8 @@ export interface LinkedPull {
  * - `settled` every linked pull request is closed, and it isn't Done
  * - `started` the status says the work hasn't begun; an open pull request disagrees
  * - `idle`    the status claims work in flight with no code linked to it at all
+ *
+ * None is asked of a ticket in one of the user's hold statuses.
  */
 export type TicketCourt = 'settled' | 'started' | 'idle';
 

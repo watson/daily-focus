@@ -348,7 +348,7 @@ export const SETTINGS: readonly SettingDef[] = [
     key: 'DAILY_FOCUS_JIRA_HOLD_STATUSES',
     group: 'jira',
     label: 'Statuses that mean on hold',
-    help: 'Spelled as your Jira spells them, comma-separated, such as Blocked, On Hold. Tickets in them are not flagged for having no code linked.',
+    help: 'Spelled as your Jira spells them, comma-separated, such as Blocked, On Hold. Tickets in them are never shown as out of sync.',
     kind: 'list',
     fallback: always('None'),
   },

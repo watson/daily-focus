@@ -116,7 +116,7 @@ test('a ticket claiming work in flight with nothing linked is idle', () => {
   assert.equal(judge(ticket({ hasAnyPr: false, hasOpenPr: false })), 'idle');
 });
 
-test('a hold status answers the idle question, so it is not asked', () => {
+test('a hold status excuses a ticket in flight with nothing linked', () => {
   const blocked = ticket({ workflowStatus: 'Blocked', hasAnyPr: false, hasOpenPr: false });
   assert.equal(judge(blocked), 'idle');
   assert.equal(judge(blocked, ['Blocked']), null);
@@ -129,13 +129,31 @@ test('a hold status is matched case-insensitively and trimmed', () => {
 });
 
 /**
- * Hold silences "why isn't this moving", which is a question it answers. It does
- * not silence "your pull requests all merged, so what is this still blocked on",
- * which it doesn't.
+ * Merged pull requests don't prove a ticket finished. Blocked with everything
+ * merged is usually a first part landed and the rest waiting on somebody else,
+ * which the hold already says.
  */
-test('a hold status does not excuse a ticket whose pull requests all merged', () => {
+test('a hold status excuses a ticket whose pull requests all merged', () => {
   const blocked = ticket({ workflowStatus: 'Blocked', hasAnyPr: true, hasOpenPr: false });
-  assert.equal(judge(blocked, ['Blocked']), 'settled');
+  assert.equal(judge(blocked), 'settled');
+  assert.equal(judge(blocked, ['Blocked']), null);
+});
+
+/** A site may file its hold under To Do, where an open pull request is waiting on the same blocker. */
+test('a hold status filed under To Do excuses an open pull request', () => {
+  const onHold = ticket({ workflowStatus: 'On Hold', statusCategory: 'new', hasAnyPr: true, hasOpenPr: true });
+  assert.equal(judge(onHold), 'started');
+  assert.equal(judge(onHold, ['On Hold']), null);
+});
+
+test('a hold status never excuses a ticket that is not in it', () => {
+  for (const [shape, court] of [
+    [{ hasAnyPr: true, hasOpenPr: false }, 'settled'],
+    [{ workflowStatus: 'Committed', statusCategory: 'new', hasAnyPr: true, hasOpenPr: true }, 'started'],
+    [{ hasAnyPr: false, hasOpenPr: false }, 'idle'],
+  ] as const) {
+    assert.equal(judge(ticket(shape), ['Blocked', 'On Hold']), court, court);
+  }
 });
 
 test('a ticket that is already Done is never flagged', () => {
@@ -330,9 +348,10 @@ test('Working on is exactly the tickets in progress, across every combination of
 });
 
 /**
- * A hold status silences the idle court because it answers "why isn't this
- * moving". Working on never asked that, so the hold list has nothing to say to it:
- * a blocked ticket is in progress whether or not the court is silenced.
+ * A hold status silences the courts because it says the status doesn't follow the
+ * code on purpose. Working on never asked whether it did, so the hold list has
+ * nothing to say to it: a blocked ticket is in progress whether or not the courts
+ * are silenced.
  */
 test('the hold statuses do not reach Working on', () => {
   const blockedIdle = { ...idle, workflowStatus: 'Blocked' };

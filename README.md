@@ -123,6 +123,8 @@ Draft pull requests count as open. Closed pull requests don't prove that a ticke
 is finished, so the board leaves that decision to you; the assistant can read the
 ticket and the diffs and say what it thinks (see [Ask the assistant](#ask-the-assistant)).
 Snooze the ticket until a date or leave a note when there's more work planned.
+A ticket in a status you list under **Statuses that mean on hold** in Settings,
+such as Blocked, is left out of all three buckets.
 
 Jira can take days to hear that a pull request merged, so the board also checks
 GitHub. It searches your open pull requests and the ones closed in the last 60
